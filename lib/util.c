@@ -1292,7 +1292,7 @@ ykpiv_rc ykpiv_util_set_protected_mgm(ykpiv_state *state, ykpiv_mgm *mgm) {
       }
     }
 
-    if (YKPIV_OK != (ykrc = ykpiv_set_mgmkey3(state, mgm_key, mgm_len, YKPIV_ALGO_AUTO, YKPIV_TOUCHPOLICY_AUTO))) {
+    if (YKPIV_OK != (ykrc = ykpiv_set_mgmkey3(state, mgm_key, mgm_len, /*YKPIV_ALGO_AUTO*/YKPIV_ALGO_AES192, YKPIV_TOUCHPOLICY_AUTO))) {
       /*
       ** if _set_mgmkey fails with YKPIV_KEY_ERROR, it means the generated key is weak
       ** otherwise, log a warning, since the device mgm key is corrupt or we're in

@@ -29,7 +29,7 @@
  */
 
 #include "ykcs11.h"
-#include "ykcs11-config.h"
+#include "ykpiv-config.h"
 #include <stdlib.h>
 #include "ykpiv.h"
 #include <string.h>
@@ -50,6 +50,18 @@
 
 #define YKCS11_MAX_SLOTS       64
 #define YKCS11_MAX_SESSIONS    16
+
+#if !defined(YKCS11_VERSION_MAJOR)
+#define YKCS11_VERSION_MAJOR YKPIV_VERSION_MAJOR
+#endif 
+
+#if !defined(YKCS11_VERSION_MINOR)
+#define YKCS11_VERSION_MINOR YKPIV_VERSION_MINOR
+#endif 
+
+#if !defined(YKCS11_VERSION_PATCH)
+#define YKCS11_VERSION_PATCH YKPIV_VERSION_PATCH
+#endif 
 
 static ykcs11_slot_t slots[YKCS11_MAX_SLOTS];
 static CK_ULONG      n_slots = 0;
@@ -3902,6 +3914,89 @@ CK_DEFINE_FUNCTION(CK_RV, C_CancelFunction)(
   DBG("TODO!!!");
   DOUT;
   return CKR_FUNCTION_NOT_PARALLEL;
+}
+
+
+
+/*
+*    EXY_SetProtectedMgm
+*
+*    Function YEX_SetProtectedMgm set PIN Protected Management Key
+*    @param hSession            [in]    a valid session handle
+*    @param pMgm                [in]    the new Management Key
+*    @param ulMgmLen            [in]    the Management Key size (ie 48hex string)
+*
+*    @return                      zero               if successful
+*                                 CK_RV value > zero in case of failure
+*/
+CK_DEFINE_FUNCTION(CK_RV, EXY_SetProtectedMgm)(
+  CK_SLOT_ID             slotID,
+  CK_UTF8CHAR_PTR        pMgm,
+  CK_ULONG               ulMgmLen,
+  CK_UTF8CHAR_PTR        pNewMgm,
+  CK_ULONG               ulNewMgmLen
+  )
+{
+  DIN;
+  CK_RV     rv;
+  ykpiv_rc  rc;
+  CK_BYTE   _mgm_key[24];
+  size_t    _mgm_key_len = sizeof(_mgm_key);
+  ykpiv_mgm _new_mgm_key;
+  size_t    _new_mgm_key_len = sizeof(_mgm_key);
+
+
+  if (!pid) {
+    DBG("libykpiv is not initialized or already finalized");
+    rv = CKR_CRYPTOKI_NOT_INITIALIZED;
+    goto protectmgm_out;
+  }
+
+  locking.pfnLockMutex(global_mutex);
+
+  if (slotID >= n_slots) {
+    DBG("Invalid slot ID %lu", slotID);
+    locking.pfnUnlockMutex(global_mutex);
+    rv = CKR_SLOT_ID_INVALID;
+    goto protectmgm_out;
+  }
+
+  if (pMgm == NULL || ulMgmLen != 48L || pNewMgm == NULL || ulNewMgmLen != 48L) {
+    DBG("Invalid parameter");
+    rv = CKR_ARGUMENTS_BAD;
+    goto protectmgm_out;
+  }
+
+  if ((rc = ykpiv_hex_decode((const char*)pMgm, ulMgmLen, _mgm_key, &_mgm_key_len)) != YKPIV_OK || _mgm_key_len != 24) {
+    DBG("ykpiv_hex_decode 1 failed %s", ykpiv_strerror(rc));
+    rv = CKR_PIN_INVALID;
+    goto protectmgm_out;
+  }
+
+  if ((rc = ykpiv_hex_decode((const char*)pNewMgm, ulNewMgmLen, _new_mgm_key.data, &_new_mgm_key_len)) != YKPIV_OK || _new_mgm_key_len != 24) {
+    DBG("ykpiv_hex_decode 2 failed %s", ykpiv_strerror(rc));
+    rv = CKR_PIN_INVALID;
+    goto protectmgm_out;
+  }
+  _new_mgm_key.len = _new_mgm_key_len;
+  ykcs11_slot_t* slot = slots + slotID;
+
+  // Verify existing mgm key (SO_PIN)
+  if ((rc = ykpiv_authenticate(slot->piv_state, _mgm_key)) != YKPIV_OK) {
+    DBG("ykpiv_authenticate failed %s", ykpiv_strerror(rc));
+    locking.pfnUnlockMutex(slot->mutex);
+    rv = rc == YKPIV_AUTHENTICATION_ERROR ? CKR_PIN_INCORRECT : CKR_DEVICE_ERROR;
+    goto protectmgm_out;
+  }
+
+  ykpiv_util_set_protected_mgm(slot->piv_state, &_new_mgm_key);
+
+  locking.pfnUnlockMutex(slot->mutex);
+  rv = CKR_OK;
+
+protectmgm_out:
+  DOUT;
+  return rv;
 }
 
 /* C_GetInterfaceList returns all the interfaces supported by the module*/

@@ -46,7 +46,7 @@
 #include "ykpiv.h"
 
 #include "util.h"
-
+#ifdef UNDEF
 FILE *open_file(const char *file_name, enum file_mode mode) {
   FILE *file;
   const char *mod;
@@ -202,7 +202,7 @@ parse_err:
   X509_NAME_free(parsed);
   return NULL;
 }
-
+#if defined(UNUSED)
 size_t read_data(unsigned char *buf, size_t len, FILE* input, enum enum_format format) {
   char raw_buf[YKPIV_OBJ_MAX_SIZE * 2 + 1] = {0};
   size_t raw_len = fread(raw_buf, 1, sizeof(raw_buf), input);
@@ -242,6 +242,7 @@ size_t read_data(unsigned char *buf, size_t len, FILE* input, enum enum_format f
   }
 }
 
+
 void dump_data(const unsigned char *buf, unsigned int len, FILE *output, bool space, enum enum_format format) {
   switch(format) {
     case format_arg_hex:
@@ -279,6 +280,8 @@ void dump_data(const unsigned char *buf, unsigned int len, FILE *output, bool sp
       return;
   }
 }
+#endif
+#endif
 
 unsigned long get_length_size(unsigned long length) {
   if (length < 0x80) {
@@ -289,7 +292,7 @@ unsigned long get_length_size(unsigned long length) {
     return 3;
   }
 }
-
+#ifdef UNDEF
 unsigned long set_length(unsigned char *buffer, unsigned long length) {
   if(length < 0x80) {
     *buffer++ = length;
@@ -305,6 +308,8 @@ unsigned long set_length(unsigned char *buffer, unsigned long length) {
     return 3;
   }
 }
+#endif
+
 
 unsigned long get_length(const unsigned char *buffer, const unsigned char *end, unsigned long *len) {
   if(buffer + 1 <= end && buffer[0] < 0x80) {
@@ -336,7 +341,7 @@ int get_curve_name(int key_algorithm) {
   }
   return 0;
 }
-
+#ifdef UNDEF
 int get_slot_hex(enum enum_slot slot_enum) {
   int slot = -1;
 
@@ -387,6 +392,7 @@ bool set_component(unsigned char *in_ptr, const BIGNUM *bn, int *element_len) {
   *element_len = BN_bn2bin(bn, in_ptr);
   return true;
 }
+#endif 
 
 bool prepare_rsa_signature(const unsigned char *in, unsigned int in_len, unsigned char *out, unsigned int *out_len, int nid) {
   X509_SIG *digestInfo;
@@ -412,7 +418,7 @@ bool prepare_rsa_signature(const unsigned char *in, unsigned int in_len, unsigne
   X509_SIG_free(digestInfo);
   return true;
 }
-
+#ifdef UNDEF
 bool read_pw(const char *name, char *pwbuf, size_t pwbuflen, int verify, int stdin_input) {
   #define READ_PW_PROMPT_BASE "Enter %s: "
   char prompt[sizeof(READ_PW_PROMPT_BASE) + 32] = {0};
@@ -692,6 +698,7 @@ int SSH_write_X509(FILE *fp, X509 *x) {
   return ret;
 
 }
+#endif
 
 int get_ec_pubkey_from_bytes(int curve_name, uint8_t *point, size_t point_len, EVP_PKEY **pkey) {
   int rc = 0;

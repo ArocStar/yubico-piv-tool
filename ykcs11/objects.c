@@ -1895,7 +1895,9 @@ CK_RV check_create_x25519_key(CK_ATTRIBUTE_PTR templ, CK_ULONG n, CK_BYTE_PTR id
         if (b_tmp != YKPIV_PINPOLICY_ALWAYS &&
             b_tmp != YKPIV_PINPOLICY_ONCE &&
             b_tmp != YKPIV_PINPOLICY_NEVER &&
-            b_tmp != YKPIV_PINPOLICY_DEFAULT) {
+            b_tmp != YKPIV_PINPOLICY_DEFAULT &&
+            b_tmp != YKPIV_PINPOLICY_MATCH_ONCE &&
+            b_tmp != YKPIV_PINPOLICY_MATCH_ALWAYS) {
           DBG("Invalid value for CKA_YUBICO_PIN_POLICY");
           return CKR_ATTRIBUTE_VALUE_INVALID;
         }
@@ -2114,7 +2116,9 @@ CK_RV check_create_ed_key(CK_ATTRIBUTE_PTR templ, CK_ULONG n, CK_BYTE_PTR id,
         if (b_tmp != YKPIV_PINPOLICY_ALWAYS &&
             b_tmp != YKPIV_PINPOLICY_ONCE &&
             b_tmp != YKPIV_PINPOLICY_NEVER &&
-            b_tmp != YKPIV_PINPOLICY_DEFAULT) {
+            b_tmp != YKPIV_PINPOLICY_DEFAULT &&
+            b_tmp != YKPIV_PINPOLICY_MATCH_ONCE &&
+            b_tmp != YKPIV_PINPOLICY_MATCH_ALWAYS) {
           DBG("Invalid value for CKA_YUBICO_PIN_POLICY");
           return CKR_ATTRIBUTE_VALUE_INVALID;
         }
@@ -2341,7 +2345,9 @@ CK_RV check_create_ec_key(CK_ATTRIBUTE_PTR templ, CK_ULONG n, CK_BYTE_PTR id,
       if (b_tmp != YKPIV_PINPOLICY_ALWAYS &&
           b_tmp != YKPIV_PINPOLICY_ONCE &&
           b_tmp != YKPIV_PINPOLICY_NEVER &&
-          b_tmp != YKPIV_PINPOLICY_DEFAULT) {
+          b_tmp != YKPIV_PINPOLICY_DEFAULT &&
+          b_tmp != YKPIV_PINPOLICY_MATCH_ONCE &&
+          b_tmp != YKPIV_PINPOLICY_MATCH_ALWAYS) {
         DBG("Invalid value for CKA_YUBICO_PIN_POLICY");
         return CKR_ATTRIBUTE_VALUE_INVALID;
       }
@@ -2598,7 +2604,9 @@ CK_RV check_create_rsa_key(CK_ATTRIBUTE_PTR templ, CK_ULONG n, CK_BYTE_PTR id,
       if (b_tmp != YKPIV_PINPOLICY_ALWAYS &&
           b_tmp != YKPIV_PINPOLICY_ONCE &&
           b_tmp != YKPIV_PINPOLICY_NEVER &&
-          b_tmp != YKPIV_PINPOLICY_DEFAULT) {
+          b_tmp != YKPIV_PINPOLICY_DEFAULT &&
+          b_tmp != YKPIV_PINPOLICY_MATCH_ONCE &&
+          b_tmp != YKPIV_PINPOLICY_MATCH_ALWAYS) {
         DBG("Invalid value for CKA_YUBICO_PIN_POLICY");
         return CKR_ATTRIBUTE_VALUE_INVALID;
       }
@@ -3066,7 +3074,9 @@ CK_RV check_pvtkey_template(gen_info_t *gen, CK_MECHANISM_PTR mechanism, CK_ATTR
         if (b_tmp != YKPIV_PINPOLICY_ALWAYS &&
             b_tmp != YKPIV_PINPOLICY_ONCE &&
             b_tmp != YKPIV_PINPOLICY_NEVER &&
-            b_tmp != YKPIV_PINPOLICY_DEFAULT) {
+            b_tmp != YKPIV_PINPOLICY_DEFAULT &&
+            b_tmp != YKPIV_PINPOLICY_MATCH_ONCE &&
+            b_tmp != YKPIV_PINPOLICY_MATCH_ALWAYS) {
           DBG("Invalid value for CKA_YUBICO_PIN_POLICY");
           return CKR_ATTRIBUTE_VALUE_INVALID;
         }
